@@ -3,658 +3,347 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flexoelectric Cantilever — Interactive Demo</title>
-<meta name="description" content="Bend a cantilever beam with your pointer and watch the flexoelectric voltage and current it generates, live.">
+<title>Benthix - In a nutshell</title>
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#f4f6f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d293a" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400&family=Unbounded:wght@500&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0a0e13; --card:#10161e; --card2:#0d131a; --line:#1d2733; --line2:#26323f;
-    --text:#e6edf3; --muted:#8a97a7; --dim:#5d6a79;
-    --volt:#ffc857; --amp:#4cc9f0; --tens:#ff6b6b; --comp:#4d96ff; --gold:#e9b949;
-    --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    --sans:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  :root{--ink:#e9eef1;--mute:#86a0ae;--line:rgba(233,238,241,.12);--acc:#ffd27a;--sea:#7fd0e8;--serif:"Instrument Serif",Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth}
+  body{background:#0b2a3a;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  #sea{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  main,nav,footer{position:relative;z-index:2}
+
+  nav{display:flex;justify-content:space-between;align-items:baseline;padding:18px 5vw;border-bottom:1px solid var(--line);font-size:15.5px;position:sticky;top:0;background:rgba(6,22,32,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:10}
+  nav{align-items:center}
+  nav .brand{display:inline-flex;align-items:center;gap:15px;margin:0;opacity:1;font-family:Unbounded,var(--sans);font-weight:500;font-size:28px;letter-spacing:-.01em}
+  nav .brand img{width:50px;height:50px;display:block}
+  nav a{color:var(--ink);text-decoration:none;margin-left:34px;opacity:.7;transition:opacity .25s}
+  nav a:hover{opacity:1}
+  .cwrap{position:relative;display:inline-block}
+  .cbtn{font:inherit;color:var(--ink);background:none;border:0;padding:0;margin-left:34px;opacity:.7;cursor:pointer;transition:opacity .25s}
+  .cbtn:hover,.cbtn[aria-expanded="true"]{opacity:1}
+  .cpop{position:absolute;right:0;top:calc(100% + 18px);display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 10px;white-space:nowrap;background:rgba(6,22,32,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:4px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+  .cpop.open{opacity:1;transform:none;pointer-events:auto}
+  nav .cpop a{margin:0;opacity:.85;display:flex;align-items:center;gap:10px;font-size:15px;padding:4px 6px}
+  nav .cpop a:hover{opacity:1;color:var(--acc)}
+
+  .gauge{position:fixed;right:28px;top:50%;transform:translateY(-50%);z-index:5;font-family:var(--mono);font-size:10px;color:var(--mute);display:flex;flex-direction:column;align-items:flex-end;gap:10px;letter-spacing:.06em}
+  .gauge .bar{width:1px;height:160px;background:var(--line);position:relative}
+  .gauge .bar i{position:absolute;left:-3px;width:7px;height:1px;background:var(--acc);top:0}
+  .gauge #depth{color:var(--ink)}
+
+  /* first screen: headline block at the top, label strip pinned to the bottom, seabed visible in between */
+  .first{min-height:calc(100vh - var(--nav,88px));min-height:calc(100svh - var(--nav,88px));display:flex;flex-direction:column}
+  .hero{padding:10vh 5vw 0}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(56px,10.5vw,176px);line-height:.88;letter-spacing:-.025em}
+  .hero h1 em{color:var(--sea)}
+  .hero p{margin-top:28px;font-size:clamp(16px,1.35vw,19px);line-height:1.5;max-width:44ch;color:#b9cad3}
+  .meta{margin-top:48px;display:grid;grid-template-columns:repeat(4,auto);justify-content:start;column-gap:44px;row-gap:18px;border-top:1px solid var(--line);padding-top:18px;max-width:880px}
+  .meta div{display:flex;flex-direction:column;gap:5px}
+  .meta b{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.12em;color:var(--mute)}
+  .meta span{font-size:14.5px;color:var(--ink)}
+
+  /* how it works: four small looping cards */
+  .steps{padding:14vh 5vw 14vh}
+  .steps-head{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.4vw,88px);line-height:.95;letter-spacing:-.02em;margin-bottom:44px}
+  .steps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+  .step{padding:34px 34px 6px 0}
+  .step+.step{padding-left:34px;box-shadow:inset 1px 0 0 var(--line)}
+  .step svg{width:min(100%,50vh);height:auto;display:block;margin-bottom:30px;overflow:visible}
+  .step:first-child svg{width:min(calc(100% - 34px),50vh)}   /* first card has no left padding; keep drawings the same size */
+  .step .n{font-family:var(--mono);font-size:13px;color:var(--acc);letter-spacing:.1em}
+  .step h3{font-family:var(--serif);font-weight:400;font-size:clamp(30px,2.9vw,44px);line-height:1.02;margin:12px 0 14px}
+  .step p{font-size:clamp(16px,1.25vw,18px);line-height:1.55;color:#b9cad3;max-width:40ch}
+
+  .statement{padding:18vh 5vw 24vh}
+  .statement p{font-family:var(--serif);font-size:clamp(34px,4.6vw,72px);line-height:1.05;max-width:28ch}
+  .statement p span{color:var(--mute)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);margin:0 5vw 28px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:rgba(4,14,22,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .cards a{padding:22px 30px 24px;color:var(--ink);text-decoration:none;transition:background .35s}
+  .cards a+a{box-shadow:inset 1px 0 0 var(--line)}
+  .cards a:hover{background:rgba(255,210,122,.06)}
+  .cards .k{font-family:var(--mono);font-size:11.5px;color:var(--mute);letter-spacing:.08em}
+  .cards h3{font-family:var(--serif);font-weight:400;font-size:32px;margin:12px 0 6px}
+  .cards h3::after{content:"\2192";margin-left:12px;font-family:var(--sans);font-size:21px;color:var(--acc);display:inline-block;transition:transform .3s}
+  .cards a:hover h3::after{transform:translateX(4px)}
+  .cards span{font-size:15.5px;color:var(--mute)}
+  footer{padding:16px 5vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:11px;color:var(--mute);background:rgba(4,14,22,.5)}
+  footer a{color:inherit}
+  footer .contact{font-family:var(--sans);font-size:15px;color:var(--mute)}
+  footer .sep{margin:0 10px}
+  footer .contact a{color:var(--ink);margin-left:12px;text-decoration:none;border-bottom:1px solid var(--line);transition:border-color .25s}
+  footer .contact a:hover{border-color:var(--acc)}
+
+  .fade{opacity:0;transform:translateY(24px);transition:opacity 1.1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}
+  .fade.in{opacity:1;transform:none}
+  .fade.d1{transition-delay:.15s}.fade.d2{transition-delay:.3s}.fade.d3{transition-delay:.45s}
+  @media (max-width:820px){
+    .gauge{display:none}
+    .meta{grid-template-columns:auto auto;column-gap:36px}
+    .cards{grid-template-columns:1fr}.cards a+a{box-shadow:inset 0 1px 0 var(--line)}
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  body{background:
-      radial-gradient(1200px 500px at 15% -10%, rgba(255,200,87,.07), transparent 60%),
-      radial-gradient(900px 500px at 100% 0%, rgba(76,201,240,.06), transparent 60%),
-      var(--bg);}
-  .wrap{max-width:1240px;margin:0 auto;padding:32px 24px 48px}
-  header{margin-bottom:24px}
-  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--volt)}
-  h1{font-size:clamp(28px,4.2vw,46px);line-height:1.08;margin:10px 0 12px;font-weight:600;letter-spacing:-.02em}
-  h1 span{color:var(--muted);font-weight:500}
-  .lede{max-width:760px;color:var(--muted);font-size:16.5px;line-height:1.6;margin:0}
-  .lede em{color:var(--text);font-style:normal;border-bottom:1px dashed var(--dim)}
-
-  .grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
-  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;padding:16px}
-  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-  .card h2{font-size:13px;font-family:var(--mono);font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
-  .hint{font-size:12.5px;color:var(--dim);font-family:var(--mono)}
-  canvas{display:block;width:100%}
-  #stage{cursor:grab;touch-action:none;border-radius:10px;outline:none}
-  #stage.grabbing{cursor:grabbing}
-  #stage:focus-visible{box-shadow:0 0 0 2px var(--volt)}
-
-  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12.5px;color:var(--muted)}
-  .legend i{display:inline-block;vertical-align:-2px;margin-right:6px}
-  .swatch-grad{width:54px;height:10px;border-radius:3px;background:linear-gradient(90deg,var(--comp),#2a3644,var(--tens))}
-  .swatch-p{width:14px;height:10px;position:relative}
-  .swatch-p::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--volt)}
-  .swatch-e{width:18px;height:3px;background:var(--gold);vertical-align:2px!important}
-
-  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .tile{background:rgba(255,255,255,.015);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
-  .tile.big{grid-column:span 2;padding:12px 14px}
-  .tile .k{font-size:11.5px;color:var(--muted);font-family:var(--mono);letter-spacing:.04em}
-  .tile .v{font-family:var(--mono);font-size:18px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-  .tile.big .v{font-size:28px;font-weight:500}
-  .tile.volt .v{color:var(--volt)} .tile.amp .v{color:var(--amp)}
-  .meterbar{height:4px;border-radius:2px;background:var(--line);margin-top:8px;position:relative;overflow:hidden}
-  .meterbar b{position:absolute;top:0;bottom:0;left:50%;width:0;background:currentColor;border-radius:2px}
-  .tile.volt .meterbar{color:var(--volt)} .tile.amp .meterbar{color:var(--amp)}
-  .note{font-size:12px;color:var(--dim);line-height:1.5;margin:12px 2px 0}
-
-  .btns{display:flex;gap:8px}
-  button,.seg label{font-family:var(--mono);font-size:12.5px;color:var(--text);background:#16202b;border:1px solid var(--line2);border-radius:8px;padding:7px 11px;cursor:pointer;transition:background .15s,border-color .15s}
-  button:hover{background:#1c2836;border-color:#33424f}
-  button.primary{background:rgba(255,200,87,.12);border-color:rgba(255,200,87,.45);color:var(--volt)}
-  button.primary:hover{background:rgba(255,200,87,.2)}
-
-  .controls .row{margin-bottom:16px}
-  .controls .row:last-child{margin-bottom:0}
-  .controls .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:8px;font-family:var(--mono)}
-  .controls .lab output{color:var(--text)}
-  .seg{display:grid;gap:6px}
-  .seg input{position:absolute;opacity:0;pointer-events:none}
-  .seg label{display:block;text-align:left;font-family:var(--sans);font-size:13.5px;padding:9px 11px}
-  .seg label small{display:block;font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
-  .seg input:checked + label{border-color:rgba(255,200,87,.55);background:rgba(255,200,87,.08)}
-  .seg input:focus-visible + label{box-shadow:0 0 0 2px var(--volt)}
-  input[type=range]{width:100%;accent-color:var(--volt)}
-
-  .theory{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:22px}
-  .theory h3{font-size:15px;margin:0 0 8px;font-weight:600}
-  .theory p,.theory li{color:var(--muted);font-size:14px;line-height:1.65;margin:0 0 8px}
-  .theory ul{padding-left:18px;margin:0}
-  .eq{font-family:var(--mono);font-size:13px;color:var(--text);background:#0b1118;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 10px;line-height:1.75;overflow-x:auto;white-space:nowrap}
-  .eq .c{color:var(--dim)}
-  footer{color:var(--dim);font-size:12.5px;margin-top:22px;font-family:var(--mono)}
-
-  @media (max-width:900px){
-    .grid{grid-template-columns:1fr}
-    .theory{grid-template-columns:1fr}
-    .wrap{padding:22px 14px 40px}
+  @media (max-width:760px){
+    .steps-grid{grid-template-columns:1fr}
+    .step,.step+.step{padding-left:0;box-shadow:none}
+    .step:first-child svg{width:100%}
+    .step+.step{border-top:1px solid var(--line)}
   }
+  @media (max-width:560px){
+    footer{flex-wrap:wrap;gap:8px 20px}
+    .cbtn{margin-left:18px}
+    nav{padding:20px 5vw;font-size:14px}nav .brand{font-size:18px;gap:10px}nav .brand img{width:34px;height:34px}nav a{margin-left:18px}
+  }
+  @media (prefers-reduced-motion:reduce){.fade{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">Interactive demo · Flexoelectricity</div>
-    <h1>Bend the beam. <span>Make a voltage.</span></h1>
-    <p class="lede">Grab the cantilever and pull it up or down. Bending creates a strain <em>gradient</em> through the beam's thickness, and that gradient polarizes the material. This even happens in crystals that are not piezoelectric. Let go and watch the signal ring down.</p>
-  </header>
+<canvas id="sea" aria-hidden="true"></canvas>
+<nav><a class="brand" href="#" aria-label="Benthix home"><img src="assets/logo-mark-dark.svg" alt="" width="50" height="50"><span>BenthiX</span></a><div><a href="#next">Explore</a><a href="#">Team</a><a href="#">News</a><span class="cwrap"><button class="cbtn" aria-expanded="false" aria-controls="cpop">Contact</button><span class="cpop" id="cpop"><a href="mailto:arijit.sau@utexas.edu" title="arijit.sau@utexas.edu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>Email</a></span></span></div></nav>
+<div class="gauge" aria-hidden="true"><span id="depth">0 m</span><div class="bar"><i id="tick"></i></div><span>SEABED</span></div>
 
-  <main class="grid">
-    <section class="card">
-      <div class="card-head"><h2>Cantilever</h2><span class="hint" id="hint">drag anywhere on the beam ↕</span></div>
-      <canvas id="stage" tabindex="0" aria-label="Cantilever beam. Drag vertically, or use arrow keys to bend it; Space plucks it."></canvas>
-      <div class="legend">
-        <span><i class="swatch-grad"></i>compression ↔ tension</span>
-        <span><i class="swatch-p"></i>polarization P</span>
-        <span><i class="swatch-e"></i>electrodes</span>
-        <span style="color:var(--dim)">thickness drawn exaggerated</span>
+<main>
+  <div class="first">
+    <header class="hero">
+      <h1 class="fade">The next wave of<br><em>clean</em> energy.</h1>
+      <p class="fade d1">Ocean currents constantly carry vast, untapped energy. Flexible structures designed to capture it could be a generational leap in meeting our ever-growing demand for sustainable power.</p>
+      <div class="meta fade d2">
+        <div><b>FIELD</b><span>Marine energy</span></div>
+        <div><b>PRINCIPLE</b><span>Flexoelectricity</span></div>
+        <div><b>FABRICATION</b><span>Additive manufacturing</span></div>
+        <div><b>STAGE</b><span>Early research</span></div>
       </div>
-    </section>
+    </header>
+  </div>
 
-    <aside class="card">
-      <div class="card-head"><h2>Readout</h2></div>
-      <div class="tiles">
-        <div class="tile big volt"><div class="k">OPEN-CIRCUIT VOLTAGE</div><div class="v" id="rV">0 V</div><div class="meterbar"><b id="bV"></b></div></div>
-        <div class="tile big amp"><div class="k">SHORT-CIRCUIT CURRENT</div><div class="v" id="rI">0 A</div><div class="meterbar"><b id="bI"></b></div></div>
-        <div class="tile"><div class="k">TIP DEFLECTION</div><div class="v" id="rD">0 mm</div></div>
-        <div class="tile"><div class="k">ROOT STRAIN</div><div class="v" id="rS">0 %</div></div>
-        <div class="tile"><div class="k">STRAIN GRADIENT</div><div class="v" id="rG">0 m⁻¹</div></div>
-        <div class="tile"><div class="k">ROOT POLARIZATION</div><div class="v" id="rP">0</div></div>
-      </div>
-      <p class="note" id="rF"></p>
-    </aside>
+  <section class="steps" id="story">
+    <div class="steps-head fade">How it works</div>
+    <div class="steps-grid">
+      <article class="step fade"><svg class="viz" data-step="1" viewBox="0 0 200 170" aria-hidden="true"></svg><div class="n">01</div><h3>Anchored to the seabed.</h3><p>Built from materials and a form that blend into the ecosystem instead of disturbing it.</p></article>
+      <article class="step fade d1"><svg class="viz" data-step="2" viewBox="0 0 200 170" aria-hidden="true"></svg><div class="n">02</div><h3>Water currents bend it.</h3><p>This polarizes the material, separating charge. The stronger the bend, the more charge.</p></article>
+      <article class="step fade d2"><svg class="viz" data-step="4" viewBox="0 0 200 170" aria-hidden="true"></svg><div class="n">03</div><h3>Motion stored as power.</h3><p>Each movement generates charge that can be collected, stored and put to use.</p></article>
+    </div>
+  </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Electrical output · last 8 s</h2>
-        <div class="btns"><button id="pauseBtn">Pause</button><button id="clearBtn">Clear</button></div>
-      </div>
-      <canvas id="plot"></canvas>
-    </section>
+  <section class="statement">
+    <p class="fade">No blades. No gears. No seals.<br><span>Just an engineered structure harvesting electricity from motion.</span></p>
+  </section>
 
-    <section class="card controls">
-      <div class="card-head"><h2>Setup</h2><button class="primary" id="pluckBtn">Pluck ✦</button></div>
-      <div class="row">
-        <div class="lab"><span>Material</span></div>
-        <div class="seg" id="matSeg"></div>
-      </div>
-      <div class="row">
-        <div class="lab"><span>Beam thickness</span><output id="tOut">0.50 mm</output></div>
-        <input type="range" id="tIn" min="0.1" max="1" step="0.01" value="0.5">
-      </div>
-      <div class="row">
-        <div class="lab"><span>Damping ratio ζ</span><output id="zOut">0.030</output></div>
-        <input type="range" id="zIn" min="0.005" max="0.2" step="0.005" value="0.03">
-      </div>
-      <div class="lab" style="margin:0"><span>Beam</span><span style="color:var(--text)">L 20 mm · w 5 mm</span></div>
-    </section>
-
-    <section class="card theory">
-      <div>
-        <h3>What you're seeing</h3>
-        <p>In <b>piezoelectricity</b>, uniform strain produces a polarization, but only in crystals that lack a centre of symmetry. <b>Flexoelectricity</b> couples polarization to the strain <i>gradient</i>:</p>
-        <div class="eq">P<sub>i</sub> = μ<sub>ijkl</sub> · ∂ε<sub>jk</sub>/∂x<sub>l</sub></div>
-        <p>A gradient breaks inversion symmetry by itself, so every dielectric is flexoelectric. Gradients grow as structures shrink, which makes the effect strongest at the nano and micro scale.</p>
-      </div>
-      <div>
-        <h3>The model in this demo</h3>
-        <p>Euler–Bernoulli cantilever with a tip load δ. Electrodes cover the top and bottom faces.</p>
-        <div class="eq">
-          w(x) = δ·x²(3L−x)/(2L³)<br>
-          κ(x) = 3δ(L−x)/L³ <span class="c">← strain gradient</span><br>
-          Q = μ·w<sub>b</sub>∫κ dx = 3μ w<sub>b</sub> δ/(2L)<br>
-          C = ε₀ε<sub>r</sub> w<sub>b</sub> L / t<br>
-          V = Q/C &nbsp;&nbsp; I = dQ/dt
-        </div>
-        <p>Release the beam and it vibrates at its first bending mode, f₁ = (1.875²/2πL²)·√(EI/ρA).</p>
-      </div>
-      <div>
-        <h3>Honest caveats</h3>
-        <ul>
-          <li>Flexo coefficients μ are order-of-magnitude literature values, and published numbers vary widely.</li>
-          <li>Real beams ring at kHz. The animation is slowed down, and the current is reported at real-time speed.</li>
-          <li>Small-deflection theory is used for large, visible bends. Ceramics would crack at about 0.1% strain.</li>
-          <li>Thickness is drawn exaggerated so the strain field is visible.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
-  <footer>Flexoelectric cantilever · interactive trial · benthix.github.io</footer>
-</div>
+  <section class="cards" id="next">
+    <a href="demo.html"><div class="k">01 · INTERACTIVE</div><h3>Demo</h3><span>Bend the structure, watch the electrical response.</span></a>
+    <a href="#"><div class="k">02 · ANALYSIS</div><h3>Feasibility</h3><span>Current limitations and expected power output.</span></a>
+    <a href="#"><div class="k">03 · CONCEPT</div><h3>Arrays</h3><span>Scaling from a single unit to a seabed field.</span></a>
+  </section>
+</main>
+<footer id="contact"><span class="contact">Get in touch<a href="mailto:arijit.sau@utexas.edu">arijit.sau@utexas.edu</a></span><span class="legal">© 2026 Benthix<span class="sep">·</span>↑ <a href="#">Top</a></span></footer>
 
 <script>
 (() => {
-  "use strict";
   const $ = s => document.querySelector(s);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- Physics constants & materials (order-of-magnitude values) ----------
-  const EPS0 = 8.8541878128e-12;
-  const L = 20e-3, WB = 5e-3;           // length, width (m)
-  const DMAX = 0.2 * L;                  // max tip deflection (m)
-  const MATERIALS = {
-    bst:  { name: "BST ceramic",     sub: "(Ba,Sr)TiO₃ · μ ≈ 100 µC/m", mu: 100e-6, er: 10000, E: 150e9, rho: 5800 },
-    sto:  { name: "Strontium titanate", sub: "SrTiO₃ · μ ≈ 7 nC/m",       mu: 7e-9,   er: 300,   E: 270e9, rho: 5120 },
-    pvdf: { name: "PVDF polymer film",  sub: "μ ≈ 10 nC/m · εr ≈ 12",      mu: 10e-9,  er: 12,    E: 2.5e9, rho: 1780 },
-  };
-
-  const S = {
-    mat: "bst", t: 0.5e-3, zeta: 0.03, fVis: 1.15,
-    d: 0, v: 0, dragging: false, target: 0, grabXi: 1, touched: false,
-    paused: false, simTime: 0, rangeV: 0, rangeI: 0, pointerId: null,
-  };
-  const hist = [];
-  const WINDOW = 8;
-
-  function derived() {
-    const m = MATERIALS[S.mat];
-    const fReal = (1.875104 ** 2 / (2 * Math.PI * L * L)) * S.t * Math.sqrt(m.E / (12 * m.rho));
-    const slow = fReal / S.fVis;
-    const qPerD = m.mu * WB * 3 / (2 * L);         // C per metre of tip deflection
-    const C = EPS0 * m.er * WB * L / S.t;
-    const vPerD = qPerD / C;
-    return { m, fReal, slow, qPerD, C, vPerD,
-      Vmax: vPerD * DMAX, Imax: qPerD * DMAX * 2 * Math.PI * fReal };
+  /* ================= background: ocean + seabed rods ================= */
+  const cv = $("#sea"), ctx = cv.getContext("2d");
+  let W, H, DPR, rods = [], parts = [], scrollF = 0, mx = -1;
+  function init() {
+    DPR = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    rods = [];
+    const n = Math.round(W / 26);
+    for (let i = 0; i < n; i++) rods.push({ x: (i + Math.random() * .8) * W / n, h: H * (.14 + Math.random() * .2), ph: Math.random() * 6.28, z: .35 + Math.random() * .65 });
+    rods.sort((a, b) => a.z - b.z);
+    parts = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .3, v: Math.random() * .3 + .1 }));
   }
-  let D = derived();
+  addEventListener("resize", init);
+  addEventListener("pointermove", e => mx = e.clientX);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mix = (c1, c2, t) => `rgb(${c1.map((v, i) => Math.round(lerp(v, c2[i], t))).join(",")})`;
 
-  // ---------- Formatting ----------
-  const PREF = [[1e-15,"f"],[1e-12,"p"],[1e-9,"n"],[1e-6,"µ"],[1e-3,"m"],[1,""],[1e3,"k"],[1e6,"M"]];
-  function si(x, unit, digits = 3) {
-    if (!isFinite(x)) return "—";
-    const a = Math.abs(x);
-    if (a < 1e-18) return "0 " + unit;
-    let p = PREF[0];
-    for (const q of PREF) if (a >= q[0] * 0.9995) p = q;
-    const n = x / p[0];
-    const s = Math.abs(n) >= 100 ? n.toFixed(Math.max(0, digits - 3)) : Math.abs(n) >= 10 ? n.toFixed(Math.max(0, digits - 2)) : n.toFixed(digits - 1);
-    return (x < 0 ? s.replace("-", "−") : s) + " " + p[1] + unit;
-  }
-
-  // ---------- Canvas setup ----------
-  const stage = $("#stage"), sctx = stage.getContext("2d");
-  const plot = $("#plot"), pctx = plot.getContext("2d");
-  let G = {}, PW = 0, PH = 0, DPR = 1;
-
-  function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    const W = stage.clientWidth;
-    const H = Math.round(Math.max(330, Math.min(460, W * 0.55)));
-    stage.style.height = H + "px";
-    stage.width = Math.round(W * DPR); stage.height = Math.round(H * DPR);
-    const x0 = Math.max(86, W * 0.11);
-    const Lpx = W - x0 - Math.max(40, W * 0.07);
-    G = { W, H, x0, y0: H * 0.56, Lpx, ppm: Lpx / L };
-
-    PW = plot.clientWidth;
-    PH = Math.round(Math.max(260, Math.min(340, PW * 0.42)));
-    plot.style.height = PH + "px";
-    plot.width = Math.round(PW * DPR); plot.height = Math.round(PH * DPR);
-  }
-  window.addEventListener("resize", resize);
-
-  // ---------- Beam geometry ----------
-  const shape = xi => xi * xi * (3 - xi) / 2;
-  const thPx = () => 10 + (S.t / 1e-3) * 36;
-  function pt(xi, s) {
-    const th = thPx();
-    const cx = G.x0 + xi * G.Lpx;
-    const cy = G.y0 + S.d * shape(xi) * G.ppm;
-    const sl = (S.d / L) * 1.5 * xi * (2 - xi);
-    const len = Math.hypot(1, sl);
-    return [cx + (-sl / len) * s * th / 2, cy + (1 / len) * s * th / 2];
-  }
-
-  // diverging colormap: u in [-1,1]
-  const C_COMP = [77, 150, 255], C_MID = [38, 50, 64], C_TENS = [255, 107, 107];
-  function strainColor(u) {
-    u = Math.max(-1, Math.min(1, u));
-    const a = Math.pow(Math.abs(u), 0.75), c = u < 0 ? C_COMP : C_TENS;
-    return `rgb(${(C_MID[0] + (c[0] - C_MID[0]) * a) | 0},${(C_MID[1] + (c[1] - C_MID[1]) * a) | 0},${(C_MID[2] + (c[2] - C_MID[2]) * a) | 0})`;
-  }
-
-  function line(ctx, pts) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); }
-
-  function drawStage(V, now) {
-    const ctx = sctx, { W, H, x0, y0, Lpx } = G, th = thPx();
+  function drawSea(t) {
+    const s = scrollF;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, mix([18, 74, 96], [4, 16, 26], s));
+    g.addColorStop(1, mix([6, 32, 46], [2, 7, 12], s));
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    // backdrop grid
-    ctx.fillStyle = "#0b1118"; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(255,255,255,0.035)"; ctx.lineWidth = 1;
-    for (let x = 0; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); ctx.stroke(); }
-    for (let y = 0; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); ctx.stroke(); }
-
-    // rest line
-    ctx.setLineDash([4, 6]); ctx.strokeStyle = "rgba(138,151,167,0.35)";
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Lpx + 20, y0); ctx.stroke(); ctx.setLineDash([]);
-
-    const mx = x0 + 56, my = 58;
-    const vn = D.Vmax > 0 ? V / D.Vmax : 0;
-
-    // wires (behind beam)
-    ctx.strokeStyle = "#4f5d6d"; ctx.lineWidth = 1.5; ctx.lineJoin = "round";
-    const xiT = Math.min(0.5, (mx + 26 - x0) / Lpx);
-    const tp = pt(xiT, -1 - 6 / th);
-    line(ctx, [tp, [tp[0], my + 40], [mx + 26, my + 40], [mx + 26, my + 26]]); ctx.stroke();
-    const bp = pt(0.06, 1 + 6 / th);
-    const by = y0 + th / 2 + 86;
-    line(ctx, [bp, [bp[0], by], [x0 - 62, by], [x0 - 62, my + 52], [mx - 26, my + 52], [mx - 26, my + 26]]); ctx.stroke();
-    // current dots flowing on wires
-    const flow = Math.max(-1, Math.min(1, S.v / (DMAX * 2 * Math.PI * S.fVis)));
-    if (Math.abs(flow) > 0.03) {
-      ctx.fillStyle = "rgba(76,201,240,0.9)";
-      const ph = ((now / 1000) * flow * 2.2) % 1;
-      const path = [[mx - 26, my + 52], [x0 - 62, my + 52], [x0 - 62, by], [bp[0], by]];
-      dotsOnPath(ctx, path, ph, 26, Math.abs(flow));
-    }
-
-    // clamp / wall
-    const cTop = y0 - th / 2 - 70, cBot = y0 + th / 2 + 70;
-    ctx.fillStyle = "#18222e"; ctx.fillRect(x0 - 46, cTop, 46, cBot - cTop);
-    ctx.save(); ctx.beginPath(); ctx.rect(x0 - 46, cTop, 46, cBot - cTop); ctx.clip();
-    ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
-    for (let k = -200; k < 200; k += 9) { ctx.beginPath(); ctx.moveTo(x0 - 46, cTop + k); ctx.lineTo(x0, cTop + k - 46); ctx.stroke(); }
-    ctx.restore();
-    ctx.fillStyle = "#2b3846"; ctx.fillRect(x0 - 3, cTop, 3, cBot - cTop);
-    ctx.fillStyle = "#5d6a79"; ctx.font = "500 10px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
-    ctx.save(); ctx.translate(x0 - 23, cBot - 8); ctx.fillText("CLAMP", 0, 0); ctx.restore();
-
-    // beam body (strain field)
-    const N = 48, M = 8, uScale = 1 / (3 * DMAX / (L * L));
-    for (let i = 0; i < N; i++) {
-      const a = i / N, b = (i + 1) / N, xm = (a + b) / 2;
-      const kap = 3 * S.d * (1 - xm) / (L * L);
-      for (let j = 0; j < M; j++) {
-        const s0 = -1 + 2 * j / M, s1 = -1 + 2 * (j + 1) / M, sm = (s0 + s1) / 2;
-        const col = strainColor(-sm * kap * uScale);
-        ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 0.7;
-        line(ctx, [pt(a, s0), pt(b, s0), pt(b, s1), pt(a, s1)]); ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
-    }
-    // outline
-    const top = [], bot = [];
-    for (let i = 0; i <= 60; i++) { top.push(pt(i / 60, -1)); bot.push(pt(i / 60, 1)); }
-    ctx.strokeStyle = "rgba(230,237,243,0.28)"; ctx.lineWidth = 1;
-    line(ctx, top.concat(bot.reverse())); ctx.closePath(); ctx.stroke();
-
-    // neutral axis
-    ctx.setLineDash([2, 4]); ctx.strokeStyle = "rgba(230,237,243,0.22)";
-    const mid = []; for (let i = 0; i <= 40; i++) mid.push(pt(i / 40, 0));
-    line(ctx, mid); ctx.stroke(); ctx.setLineDash([]);
-
-    // electrodes
-    const glow = Math.min(1, Math.abs(vn));
-    ctx.save();
-    ctx.shadowColor = "rgba(255,200,87,0.9)"; ctx.shadowBlur = 22 * glow;
-    ctx.strokeStyle = "#e9b949"; ctx.lineWidth = 3; ctx.lineCap = "round";
-    for (const s of [-1 - 3 / th, 1 + 3 / th]) {
-      const e = []; for (let i = 0; i <= 50; i++) e.push(pt(0.01 + 0.96 * i / 50, s));
-      line(ctx, e); ctx.stroke();
-    }
-    ctx.restore();
-
-    // bound charges
-    ctx.font = "600 14px 'IBM Plex Mono', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    const sgn = Math.sign(S.d);
-    for (let k = 0; k < 11; k++) {
-      const xi = 0.06 + k * 0.085;
-      const alpha = Math.min(1, (1 - xi) * Math.abs(S.d) / DMAX * 1.8);
-      if (alpha < 0.06) continue;
-      const pT = pt(xi, -1 - 26 / th), pB = pt(xi, 1 + 26 / th);
-      ctx.fillStyle = sgn > 0 ? `rgba(255,143,163,${alpha})` : `rgba(127,178,255,${alpha})`;
-      ctx.fillText(sgn > 0 ? "+" : "−", pT[0], pT[1]);
-      ctx.fillStyle = sgn > 0 ? `rgba(127,178,255,${alpha})` : `rgba(255,143,163,${alpha})`;
-      ctx.fillText(sgn > 0 ? "−" : "+", pB[0], pB[1]);
-    }
-
-    // polarization arrows (point toward the tensile face for μ > 0)
-    const dirS = S.d > 0 ? -1 : 1;
-    for (let k = 0; k < 7; k++) {
-      const xi = 0.09 + k * 0.125;
-      const mag = (1 - xi) * Math.abs(S.d) / DMAX;
-      const lenPx = mag * th * 0.9;
-      if (lenPx < 3) continue;
-      const sA = -dirS * lenPx / th, sB = dirS * lenPx / th;
-      const A = pt(xi, sA), B = pt(xi, sB);
-      arrow(ctx, A, B, "rgba(255,200,87,0.95)", Math.min(7, 3 + lenPx * 0.25));
-    }
-
-    // tip handle
-    const tip = pt(1, 0);
-    if (!S.touched) {
-      const r = 12 + 6 * (0.5 + 0.5 * Math.sin(now / 280));
-      ctx.strokeStyle = "rgba(255,200,87,0.55)"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(tip[0], tip[1], r, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = "#c7d2dd"; ctx.font = "500 12px 'IBM Plex Mono', monospace"; ctx.textAlign = "right";
-      ctx.fillText("drag me ↕", tip[0] - 22, tip[1] - th / 2 - 34);
-    }
-    ctx.fillStyle = S.dragging ? "#ffc857" : "#e6edf3";
-    ctx.beginPath(); ctx.arc(tip[0], tip[1], 6, 0, Math.PI * 2); ctx.fill();
-
-    // deflection dimension
-    if (Math.abs(S.d) > DMAX * 0.04) {
-      const xd = x0 + Lpx + 22;
-      const yt = y0 + S.d * G.ppm;
-      ctx.strokeStyle = "rgba(138,151,167,0.6)"; ctx.lineWidth = 1;
-      arrow(ctx, [xd, y0], [xd, yt], "rgba(138,151,167,0.7)", 5);
-      ctx.fillStyle = "#8a97a7"; ctx.font = "500 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
-      if (xd + 8 < W - 4) { ctx.save(); ctx.translate(xd + 6, (y0 + yt) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillText("δ " + (S.d * 1e3).toFixed(2) + " mm", 0, 0); ctx.restore(); }
-    }
-
-    // voltmeter
-    drawMeter(ctx, mx, my, vn, V);
-  }
-
-  function dotsOnPath(ctx, path, phase, spacing, strength) {
-    let total = 0; const segs = [];
-    for (let i = 0; i < path.length - 1; i++) { const l = Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]); segs.push(l); total += l; }
-    const n = Math.floor(total / spacing);
-    ctx.globalAlpha = 0.35 + 0.65 * strength;
-    for (let k = 0; k < n; k++) {
-      let dpos = ((k / n + phase) % 1 + 1) % 1 * total;
-      for (let i = 0; i < segs.length; i++) {
-        if (dpos <= segs[i]) {
-          const f = dpos / segs[i];
-          const x = path[i][0] + (path[i + 1][0] - path[i][0]) * f, y = path[i][1] + (path[i + 1][1] - path[i][1]) * f;
-          ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill(); break;
-        }
-        dpos -= segs[i];
-      }
+    ctx.globalAlpha = Math.max(0, .035 * (1 - s));
+    ctx.fillStyle = "#bfe8ff";
+    for (let i = 0; i < 5; i++) {
+      const x = W * (.15 + i * .2) + Math.sin(t * .2 + i) * 40;
+      ctx.beginPath(); ctx.moveTo(x - 30, 0); ctx.lineTo(x + 30, 0); ctx.lineTo(x + 140, H); ctx.lineTo(x - 60, H); ctx.fill();
     }
     ctx.globalAlpha = 1;
-  }
 
-  function arrow(ctx, A, B, color, head) {
-    const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy);
-    if (len < 1) return;
-    const ux = dx / len, uy = dy / len;
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0] - ux * head * 0.8, B[1] - uy * head * 0.8); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(B[0], B[1]);
-    ctx.lineTo(B[0] - ux * head - uy * head * 0.6, B[1] - uy * head + ux * head * 0.6);
-    ctx.lineTo(B[0] - ux * head + uy * head * 0.6, B[1] - uy * head - ux * head * 0.6);
-    ctx.closePath(); ctx.fill();
-  }
-
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-  }
-
-  function drawMeter(ctx, mx, my, vn, V) {
-    roundRect(ctx, mx - 46, my - 40, 92, 66, 8);
-    ctx.fillStyle = "#121a23"; ctx.fill(); ctx.strokeStyle = "#2b3846"; ctx.lineWidth = 1; ctx.stroke();
-    const cx = mx, cy = my + 10, r = 32, span = 65 * Math.PI / 180;
-    ctx.strokeStyle = "#33424f"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 - span, -Math.PI / 2 + span); ctx.stroke();
-    for (let k = -4; k <= 4; k++) {
-      const a = -Math.PI / 2 + span * k / 4, r0 = k % 2 ? r - 4 : r - 7;
-      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke();
+    ctx.fillStyle = "rgba(200,230,255,.35)";
+    for (const p of parts) {
+      if (!reduce) { p.x += p.v * (1 + s); if (p.x > W) p.x = 0; p.y += Math.sin(t + p.x * .01) * .08; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill();
     }
-    const a = -Math.PI / 2 + span * Math.max(-1.05, Math.min(1.05, vn));
-    ctx.strokeStyle = "#ffc857"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * (r - 3), cy + Math.sin(a) * (r - 3)); ctx.stroke();
-    ctx.fillStyle = "#ffc857"; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#8a97a7"; ctx.font = "500 10px 'IBM Plex Mono', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-    ctx.fillText("V", cx, my - 26);
-    ctx.fillStyle = "#e6edf3"; ctx.fillText(si(V, "V", 3), cx, my + 22);
-    // terminals
-    ctx.fillStyle = "#e9b949";
-    ctx.beginPath(); ctx.arc(mx - 26, my + 26, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(mx + 26, my + 26, 3, 0, Math.PI * 2); ctx.fill();
-  }
 
-  // ---------- Plot ----------
-  function drawPlot() {
-    const ctx = pctx, W = PW, H = PH;
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    const padL = 70, padR = 14, gap = 22, top = 22, bottom = 24;
-    const ph = (H - top - bottom - gap - 18) / 2;
-    const tNow = hist.length ? hist[hist.length - 1].t : 0;
-
-    let maxV = 0, maxI = 0;
-    for (const h of hist) { if (h.t >= tNow - WINDOW) { maxV = Math.max(maxV, Math.abs(h.V)); maxI = Math.max(maxI, Math.abs(h.I)); } }
-    const tgtV = Math.max(maxV * 1.2, D.Vmax * 0.06), tgtI = Math.max(maxI * 1.2, D.Imax * 0.06);
-    S.rangeV = tgtV > S.rangeV || !S.rangeV ? S.rangeV + (tgtV - S.rangeV) * (S.rangeV ? 0.35 : 1) : S.rangeV + (tgtV - S.rangeV) * 0.03;
-    S.rangeI = tgtI > S.rangeI || !S.rangeI ? S.rangeI + (tgtI - S.rangeI) * (S.rangeI ? 0.35 : 1) : S.rangeI + (tgtI - S.rangeI) * 0.03;
-
-    panel(ctx, { x: padL, y: top, w: W - padL - padR, h: ph }, "V", "#ffc857", "Voltage", S.rangeV, tNow, false);
-    panel(ctx, { x: padL, y: top + ph + gap + 18, w: W - padL - padR, h: ph }, "I", "#4cc9f0", "Current", S.rangeI, tNow, true);
-  }
-
-  function nice(x) { const e = Math.pow(10, Math.floor(Math.log10(x))); const f = x / e; return (f >= 5 ? 5 : f >= 2 ? 2 : 1) * e; }
-
-  function panel(ctx, r, key, color, label, range, tNow, showTime) {
-    const unit = key === "V" ? "V" : "A";
-    const ymap = v => r.y + r.h / 2 - (v / range) * (r.h / 2);
-    const xmap = t => r.x + (1 - (tNow - t) / WINDOW) * r.w;
-
-    ctx.fillStyle = "rgba(255,255,255,0.015)"; ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.font = "500 11px 'IBM Plex Mono', monospace"; ctx.textBaseline = "middle";
-    // y grid
-    const step = nice(range / 2);
-    ctx.lineWidth = 1;
-    for (let v = -Math.floor(range / step) * step; v <= range + 1e-30; v += step) {
-      const y = Math.round(ymap(v)) + .5;
-      if (y < r.y - 1 || y > r.y + r.h + 1) continue;
-      ctx.strokeStyle = Math.abs(v) < step * 1e-6 ? "rgba(230,237,243,0.22)" : "rgba(255,255,255,0.05)";
-      ctx.beginPath(); ctx.moveTo(r.x, y); ctx.lineTo(r.x + r.w, y); ctx.stroke();
-      ctx.fillStyle = "#5d6a79"; ctx.textAlign = "right";
-      ctx.fillText(si(Math.abs(v) < step * 1e-6 ? 0 : v, unit, 2), r.x - 8, y);
+    // rods fade steadily with depth and stay faint below the hero
+    const fadeIn = Math.min(1, s / .3), vis = 1 - .72 * fadeIn * fadeIn * (3 - 2 * fadeIn);
+    const bed = H + 40 - s * 50;
+    for (const r of rods) {
+      const flow = Math.sin(t * 1.1 + r.ph + r.x * .004) * .5 + .6;
+      const near = mx >= 0 ? Math.exp(-((r.x - mx) ** 2) / 9000) : 0;
+      const bend = reduce ? .3 * r.h : (flow + near * 1.2) * r.h * .35;
+      const h = r.h * (.85 + s * .15) * r.z;
+      const tipX = r.x + bend * r.z, tipY = bed - h;
+      ctx.strokeStyle = `rgba(160,200,215,${(.15 + r.z * .35) * vis})`;
+      ctx.lineWidth = 1 + r.z * 1.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(r.x, bed); ctx.quadraticCurveTo(r.x, bed - h * .55, tipX, tipY); ctx.stroke();
+      const glow = Math.min(1, Math.abs(bend) / (r.h * .45)) * r.z * vis;
+      ctx.fillStyle = `rgba(255,210,122,${glow * .8})`;
+      ctx.shadowColor = "#ffd27a"; ctx.shadowBlur = 14 * glow;
+      ctx.beginPath(); ctx.arc(r.x, bed - 6, 1.6 + glow * 1.8, 0, 6.28); ctx.fill();
+      ctx.shadowBlur = 0;
     }
-    // x grid
-    for (let s = 0; s <= WINDOW; s += 1) {
-      const x = Math.round(r.x + (s / WINDOW) * r.w) + .5;
-      ctx.strokeStyle = "rgba(255,255,255,0.04)"; ctx.beginPath(); ctx.moveTo(x, r.y); ctx.lineTo(x, r.y + r.h); ctx.stroke();
-      if (showTime && s % 2 === 0) {
-        ctx.fillStyle = "#5d6a79"; ctx.textAlign = "center";
-        ctx.fillText(s === WINDOW ? "now" : "−" + (WINDOW - s) + " s", x, r.y + r.h + 13);
+  }
+
+  /* ================= how-it-works cards (time-based, not scroll-driven) =================
+     One rod, coloured by local curvature, bends through four levels; each level it passes
+     leaves a coloured stamp (the logo fan). Charge count grows with the bend. */
+  const BX = 70, BY = 120, LEN = 100, DMAX = 58;
+  const LEVELS = [[.25, "#F4F6F6"], [.5, "#2A8E9A"], [.75, "#4CC3B5"], [1, "#F2A93B"]];
+  const STOPS = [[0, [244, 246, 246]], [.25, [244, 246, 246]], [.5, [42, 142, 154]], [.75, [76, 195, 181]], [1, [242, 169, 59]]];
+  const shape = u => u * u * (3 - u) / 2, slope = u => (6 * u - 3 * u * u) / 2;
+  function pt(d, u, off = 0) {
+    const tx = d * slope(u), l = Math.hypot(tx, LEN);
+    return [BX + d * shape(u) - LEN / l * off, BY - LEN * u - tx / l * off];
+  }
+  function rod(d, u0 = 0, u1 = 1, n = 26) {
+    let p = ""; for (let i = 0; i <= n; i++) { const [x, y] = pt(d, u0 + (u1 - u0) * i / n); p += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); } return p;
+  }
+  function colour(b) {
+    b = Math.max(0, Math.min(1, b));
+    for (let i = 1; i < STOPS.length; i++) if (b <= STOPS[i][0]) {
+      const [b0, c0] = STOPS[i - 1], [b1, c1] = STOPS[i], f = (b - b0) / (b1 - b0);
+      return `rgb(${c0.map((v, j) => Math.round(v + (c1[j] - v) * f)).join(",")})`;
+    }
+    return "rgb(242,169,59)";
+  }
+  const line = (d, c, w, o = 1) => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-opacity="${o.toFixed(2)}" fill="none" stroke-linecap="round"/>`;
+  const deflect = (step, t) => step === 1 ? 0 : step === 4 ? DMAX * Math.sin(t * 1.4) : DMAX * (.5 - .5 * Math.cos(t * .9 + (step === 3 ? 1.3 : 0)));
+
+  // ---- seabed life for card 01 (muted, slow; keeps the rod the focus)
+  const SEA = { teal: "#4CC3B5", deep: "#2A8E9A", sand: "#F4F6F6", orange: "#F2A93B" };
+  const f1 = n => n.toFixed(1);
+  const blade = (x, h, t, ph) => { const sw = 4 * Math.sin(t * .8 + ph) + 2;
+    return `<path d="M${x} ${BY} Q${f1(x + sw * .3)} ${f1(BY - h * .55)} ${f1(x + sw)} ${f1(BY - h)}" stroke="${SEA.deep}" stroke-opacity=".7" stroke-width="1.6" fill="none" stroke-linecap="round"/>`; };
+  const pebble = (x, rx, ry) => `<ellipse cx="${x}" cy="${f1(BY + 1 - ry * .4)}" rx="${rx}" ry="${ry}" fill="${SEA.sand}" fill-opacity=".28"/>`;
+  const star = x => { let p = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.4 : 6, a = -Math.PI / 2 + i * Math.PI / 5; p += (i ? "L" : "M") + f1(x + r * Math.cos(a)) + " " + f1(BY - 4 + r * Math.sin(a) * .55); }
+    return `<path d="${p}Z" stroke="${SEA.orange}" stroke-opacity=".55" stroke-width="1.2" fill="none" stroke-linejoin="round"/>`; };
+  const coral = (x, t) => { const w = 1.5 * Math.sin(t * .6);
+    return `<path d="M${x} ${BY} V${BY - 14} M${x} ${BY - 9} Q${x - 7} ${BY - 12} ${f1(x - 8 + w)} ${BY - 22} M${x} ${BY - 12} Q${x + 6} ${BY - 16} ${f1(x + 7 + w)} ${BY - 26} M${x} ${BY - 14} L${f1(x + w)} ${BY - 24}" stroke="${SEA.teal}" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/>`; };
+  const bubbles = (x, t) => { let b = ""; for (let i = 0; i < 3; i++) { const ph = (t * .25 + i / 3) % 1, a = Math.sin(Math.PI * ph) * .45;
+    b += `<circle cx="${f1(x + 2 * Math.sin(ph * 9 + i))}" cy="${f1(BY - 8 - ph * 90)}" r="${f1(1.2 + ph * 1.3)}" fill="none" stroke="${SEA.teal}" stroke-opacity="${a.toFixed(2)}" stroke-width="1"/>`; } return b; };
+  const fish = (x, y, o) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(.85)" stroke="${SEA.teal}" stroke-opacity="${o.toFixed(2)}" stroke-width="1.5" fill="none" stroke-linejoin="round"><path d="M-7 0 Q-2 -4.5 5 0 Q-2 4.5 -7 0 Z"/><path d="M-7 0 L-11 -3.2 L-11 3.2 Z"/></g>`;
+  function seabed(t) {
+    const fx = 100 + ((t * 6) % 125) - 20, fe = Math.max(0, Math.min(1, (fx - 100) / 15, (185 - fx) / 15));
+    return `<path d="M30 ${BY + 8} q6 -3 12 0 t12 0 M118 ${BY + 8} q6 -3 12 0 t12 0 t12 0" stroke="${SEA.sand}" stroke-opacity=".2" stroke-width="1" fill="none" stroke-linecap="round"/>` +
+      blade(46, 22, t, .3) + blade(53, 15, t, 1.4) +
+      star(100) + pebble(120, 4.5, 2.4) + pebble(128, 2.8, 1.8) + coral(150, t) + bubbles(143, t) +
+      fish(fx, 34 + 2 * Math.sin(t * 1.3), .45 * fe);
+  }
+
+  function drawViz(v, t) {
+    const step = v.step, d = deflect(step, t), b = Math.abs(d) / DMAX;
+    let s = line(`M25 ${BY + 2} H175`, "#F4F6F6", 2, .45);
+    if (step === 1) s += seabed(t);
+    if (step === 2) {
+      // long gentle waves, brightest where the water comes in, fading past the rod (constant speed)
+      let g = "";
+      [34, 58, 82, 106].forEach((y0, j) => {
+        let p = ""; for (let x = 0; x <= 190; x += 3) p += (x ? "L" : "M") + x + " " + (y0 + 2.8 * Math.sin(x * .06 - t * .9 + j * 1.7)).toFixed(2);
+        g += `<path d="${p}"/>`;
+      });
+      s += `<defs><linearGradient id="water" gradientUnits="userSpaceOnUse" x1="0" x2="190">` +
+        [[0, 0], [.12, 1], [.4, .9], [.7, .3], [1, 0]].map(([o, a]) => `<stop offset="${o}" stop-color="#7fd0e8" stop-opacity="${a}"/>`).join("") +
+        `</linearGradient></defs><g stroke="url(#water)" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="${(.45 + .55 * b).toFixed(2)}">${g}</g>`;
+    }
+    // stamps: the 3 most recent levels the rod has reached; older ones dimmer.
+    // A stamp dropped from the 3 stays gone until the rod falls back below its level.
+    if (step > 1) {
+      v.op = v.op || {}; v.at = v.at || {}; v.gone = v.gone || {}; v.cap = v.cap || {};
+      const keys = [];
+      for (const sg of step === 4 ? [1, -1] : [1]) LEVELS.forEach(([k, c], i) => {
+        const key = sg + ":" + i, reached = d * sg >= k * DMAX - .5;
+        if (reached && !v.at[key]) v.at[key] = t;
+        if (!reached) { v.at[key] = 0; v.gone[key] = false; v.cap[key] = 1; }
+        keys.push([key, sg * k * DMAX, c]);
+      });
+      const live = keys.filter(([key]) => v.at[key] && !v.gone[key])
+        .sort((x, y) => (v.at[y[0]] - v.at[x[0]]) || (Math.abs(y[1]) - Math.abs(x[1])));
+      live.slice(3).forEach(([key]) => v.gone[key] = true);
+      const rank = new Map(live.slice(0, 3).map(([key], r) => [key, r]));
+      for (const [key, dd, c] of keys) {
+        // brightness can only drop while a stamp lives: fades follow the progression, never re-brighten
+        let target = rank.has(key) ? [1, .62, .32][rank.get(key)] : 0;
+        if (v.at[key]) { target = Math.min(target, v.cap[key] ?? 1); v.cap[key] = target; }
+        const cur = v.op[key] || 0;
+        v.op[key] = cur + (target - cur) * (target > cur ? .3 : .14);
+        if (v.op[key] > .02) s += line(rod(dd), c, 3.2, v.op[key]);
       }
     }
-    // title
-    ctx.textAlign = "left"; ctx.fillStyle = color; ctx.font = "500 11.5px 'IBM Plex Mono', monospace";
-    ctx.fillText(label.toUpperCase() + (key === "V" ? "  ·  open circuit" : "  ·  short circuit, real-time"), r.x, r.y - 10);
-
-    // data
-    ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y - 2, r.w + 2, r.h + 4); ctx.clip();
-    const pts = [];
-    for (const h of hist) if (h.t >= tNow - WINDOW - 0.1) pts.push([xmap(h.t), ymap(Math.max(-range * 1.05, Math.min(range * 1.05, h[key])))]);
-    if (pts.length > 1) {
-      const y0 = ymap(0);
-      const grad = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
-      const c = color === "#ffc857" ? "255,200,87" : "76,201,240";
-      grad.addColorStop(0, `rgba(${c},0.22)`); grad.addColorStop(0.5, `rgba(${c},0.02)`); grad.addColorStop(1, `rgba(${c},0.22)`);
-      ctx.beginPath(); ctx.moveTo(pts[0][0], y0); for (const p of pts) ctx.lineTo(p[0], p[1]); ctx.lineTo(pts[pts.length - 1][0], y0); ctx.closePath();
-      ctx.fillStyle = grad; ctx.fill();
-      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = "round";
-      line(ctx, pts); ctx.stroke();
-      const last = pts[pts.length - 1];
-      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(last[0], last[1], 3.5, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  // ---------- Simulation ----------
-  function step(dt) {
-    if (S.dragging) {
-      const nd = S.d + (S.target - S.d) * (1 - Math.exp(-dt * 22));
-      S.v = (nd - S.d) / dt; S.d = nd;
-    } else {
-      const w = 2 * Math.PI * S.fVis, n = 6, h = dt / n;
-      for (let i = 0; i < n; i++) {
-        const a = -w * w * S.d - 2 * S.zeta * w * S.v;
-        S.v += a * h; S.d += S.v * h;
+    // the rod itself, coloured by how sharply each part bends (strongest at the root)
+    for (let i = 0; i < 14; i++) s += line(rod(d, i / 14, (i + 1) / 14 + .01, 3), colour(b * (1 - i / 14) * 1.15), 4.2);
+    // bound charges: more and larger as the bend grows; + on the stretched face
+    if (step >= 2) {
+      const sg = d >= 0 ? 1 : -1; let c = "";
+      for (let i = 0; i < 6; i++) {
+        const a = Math.max(0, Math.min(1, b * 6.5 - i)); if (a < .02) continue;
+        const u = .05 + i * .1, fs = (10 + 4 * a).toFixed(1), [px, py] = pt(d, u, 11 * sg), [mx, my] = pt(d, u, -11 * sg);
+        c += `<text x="${px.toFixed(1)}" y="${(py + 4).toFixed(1)}" fill="#F2A93B" font-size="${fs}" opacity="${a.toFixed(2)}">+</text>` +
+             `<text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" fill="#4CC3B5" font-size="${fs}" opacity="${a.toFixed(2)}">−</text>`;
       }
-      if (Math.abs(S.d) < 1e-9 && Math.abs(S.v) < 1e-8) { S.d = 0; S.v = 0; }
+      s += `<g font-family="JetBrains Mono" font-weight="500" text-anchor="middle">${c}</g>`;
     }
-    if (S.d > DMAX * 1.02) { S.d = DMAX * 1.02; S.v = Math.min(0, S.v); }
-    if (S.d < -DMAX * 1.02) { S.d = -DMAX * 1.02; S.v = Math.max(0, S.v); }
-  }
-
-  // ---------- Readouts ----------
-  const R = { V: $("#rV"), I: $("#rI"), D: $("#rD"), S: $("#rS"), G: $("#rG"), P: $("#rP"), F: $("#rF"), bV: $("#bV"), bI: $("#bI") };
-  function bar(el, f) {
-    f = Math.max(-1, Math.min(1, f));
-    el.style.left = (f >= 0 ? 50 : 50 + f * 50) + "%"; el.style.width = Math.abs(f) * 50 + "%";
-  }
-  function updateReadouts(V, I) {
-    const kap0 = 3 * S.d / (L * L);
-    R.V.textContent = si(V, "V");
-    R.I.textContent = si(I, "A");
-    R.D.textContent = (S.d * 1e3).toFixed(2).replace("-", "−") + " mm";
-    R.S.textContent = (Math.abs(kap0 * S.t / 2) * 100).toFixed(3) + " %";
-    R.G.textContent = Math.abs(kap0).toFixed(1) + " m⁻¹";
-    R.P.textContent = si(D.m.mu * Math.abs(kap0), "C/m²");
-    bar(R.bV, D.Vmax ? V / D.Vmax : 0);
-    bar(R.bI, D.Imax ? I / D.Imax : 0);
-  }
-  function updateNote() {
-    R.F.textContent = `Natural frequency of the real beam: ${si(D.fReal, "Hz")}. The animation runs ${Math.round(D.slow).toLocaleString()}× slower; the current is reported at real-time speed.`;
-  }
-
-  // ---------- Interaction ----------
-  function localPos(e) { const b = stage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
-  function targetFrom(px, py) {
-    const xi = Math.max(0.35, Math.min(1, (px - G.x0) / G.Lpx));
-    S.grabXi = xi;
-    const d = (py - G.y0) / G.ppm / shape(xi);
-    return Math.max(-DMAX, Math.min(DMAX, d));
-  }
-  stage.addEventListener("pointerdown", e => {
-    const [px, py] = localPos(e);
-    if (px < G.x0 - 10) return;
-    S.dragging = true; S.touched = true; S.pointerId = e.pointerId;
-    stage.setPointerCapture(e.pointerId); stage.classList.add("grabbing");
-    // keep the grab point where the user grabbed (no jump)
-    const xi = Math.max(0.35, Math.min(1, (px - G.x0) / G.Lpx));
-    S.grabOffset = py - (G.y0 + S.d * shape(xi) * G.ppm);
-    S.target = targetFrom(px, py - S.grabOffset);
-    $("#hint").textContent = "release to let it ring";
-    e.preventDefault();
-  });
-  stage.addEventListener("pointermove", e => {
-    if (!S.dragging || e.pointerId !== S.pointerId) return;
-    const [px, py] = localPos(e);
-    S.target = targetFrom(px, py - S.grabOffset);
-  });
-  const endDrag = e => {
-    if (!S.dragging || (e && e.pointerId !== S.pointerId)) return;
-    S.dragging = false; stage.classList.remove("grabbing");
-    $("#hint").textContent = "drag anywhere on the beam ↕";
-  };
-  stage.addEventListener("pointerup", endDrag);
-  stage.addEventListener("pointercancel", endDrag);
-  stage.addEventListener("keydown", e => {
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-      S.touched = true; S.v = 0;
-      S.d = Math.max(-DMAX, Math.min(DMAX, S.d + (e.key === "ArrowDown" ? 1 : -1) * DMAX * 0.1));
-      e.preventDefault();
-    } else if (e.key === " " || e.key === "Enter") { pluck(); e.preventDefault(); }
-  });
-
-  function pluck() { S.touched = true; S.dragging = false; S.d = -DMAX * 0.85; S.v = 0; }
-  $("#pluckBtn").addEventListener("click", pluck);
-  $("#pauseBtn").addEventListener("click", () => { S.paused = !S.paused; $("#pauseBtn").textContent = S.paused ? "Resume" : "Pause"; });
-  $("#clearBtn").addEventListener("click", () => { hist.length = 0; S.rangeV = 0; S.rangeI = 0; });
-
-  // materials
-  const seg = $("#matSeg");
-  for (const [k, m] of Object.entries(MATERIALS)) {
-    const id = "m_" + k;
-    seg.insertAdjacentHTML("beforeend",
-      `<input type="radio" name="mat" id="${id}" value="${k}" ${k === S.mat ? "checked" : ""}><label for="${id}">${m.name}<small>${m.sub}</small></label>`);
-  }
-  seg.addEventListener("change", e => { S.mat = e.target.value; D = derived(); hist.length = 0; S.rangeV = 0; S.rangeI = 0; updateNote(); });
-  $("#tIn").addEventListener("input", e => { S.t = +e.target.value * 1e-3; $("#tOut").textContent = (+e.target.value).toFixed(2) + " mm"; D = derived(); updateNote(); });
-  $("#zIn").addEventListener("input", e => { S.zeta = +e.target.value; $("#zOut").textContent = S.zeta.toFixed(3); });
-
-  // ---------- Loop ----------
-  let last = performance.now(), lastText = 0;
-  function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const dPrev = S.d;
-    step(dt);
-    const V = D.vPerD * S.d;
-    const Iraw = D.qPerD * ((S.d - dPrev) / Math.max(dt, 1e-4)) * D.slow;
-    S.Is = (S.Is || 0) + (Iraw - (S.Is || 0)) * (1 - Math.exp(-dt / 0.035));
-    const I = S.Is;
-    if (!S.paused) {
-      S.simTime += dt;
-      hist.push({ t: S.simTime, V, I });
-      while (hist.length && hist[0].t < S.simTime - WINDOW - 0.5) hist.shift();
+    if (step === 4) {
+      const V = x => (148 - 14 * Math.sin(1.4 * (t - (180 - x) / 45))).toFixed(1);
+      let p = ""; for (let x = 25; x <= 180; x += 3) p += (x > 25 ? "L" : "M") + x + " " + V(x);
+      s += line("M25 148 H180", "#F4F6F6", 1, .12) + line(p, "#F2A93B", 2) + `<circle cx="180" cy="${V(180)}" r="3" fill="#F2A93B"/>`;
     }
-    drawStage(V, now);
-    drawPlot();
-    if (now - lastText > 70) { updateReadouts(V, I); lastText = now; }
-    requestAnimationFrame(frame);
+    v.svg.innerHTML = s;
   }
+  const vizzes = [...document.querySelectorAll(".viz")].map(svg => ({ svg, step: +svg.dataset.step, on: false }));
+  const vio = new IntersectionObserver(es => es.forEach(e => { vizzes.find(z => z.svg === e.target).on = e.isIntersecting; }), { rootMargin: "80px" });
+  vizzes.forEach(v => { vio.observe(v.svg); drawViz(v, v.step === 4 ? 1.1 : 3.4); });
+  function drawSteps(t) { if (reduce) return; for (const v of vizzes) if (v.on) drawViz(v, t); }
 
-  resize(); updateNote();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
-  requestAnimationFrame(frame);
+  /* ================= scroll ================= */
+  const tick = $("#tick"), depth = $("#depth");
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    scrollF = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    tick.style.top = scrollF * 160 + "px";
+    depth.textContent = Math.round(scrollF * 40) + " m";
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+
+  function frame(now) { const t = now / 1000; drawSea(t); drawSteps(t); requestAnimationFrame(frame); }
+
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .2 });
+  document.querySelectorAll(".fade").forEach(el => io.observe(el));
+  // first screen fills exactly the space below the top bar
+  const navEl = document.querySelector("nav"), setNav = () => document.documentElement.style.setProperty("--nav", navEl.offsetHeight + "px");
+  setNav(); addEventListener("resize", setNav);
+  init(); onScroll(); requestAnimationFrame(frame);
+})();
+// contact popover
+(() => {
+  const btn = document.querySelector(".cbtn"), pop = document.getElementById("cpop");
+  const set = o => { pop.classList.toggle("open", o); btn.setAttribute("aria-expanded", o); };
+  btn.addEventListener("click", e => { e.stopPropagation(); set(!pop.classList.contains("open")); });
+  document.addEventListener("click", e => { if (!pop.contains(e.target)) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
 })();
 </script>
 </body>
