@@ -53,6 +53,7 @@
   /* how it works: four small looping cards */
   .steps{padding:14vh 5vw 14vh}
   .steps-head{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.4vw,88px);line-height:.95;letter-spacing:-.02em;margin-bottom:44px}
+  .steps-head em{color:var(--sea)}
   .steps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
   .step{padding:34px 34px 6px 0}
   .step+.step{padding-left:34px;box-shadow:inset 1px 0 0 var(--line)}
@@ -123,7 +124,7 @@
   </div>
 
   <section class="steps" id="story">
-    <div class="steps-head fade">How it works</div>
+    <div class="steps-head fade"><em>Basically,</em> how it works</div>
     <div class="steps-grid">
       <article class="step fade"><svg class="viz" data-step="1" viewBox="0 0 200 170" aria-hidden="true"></svg><div class="n">01</div><h3>Anchored to the seabed.</h3><p>Built from materials and a form that blend into the ecosystem instead of disturbing it.</p></article>
       <article class="step fade d1"><svg class="viz" data-step="2" viewBox="0 0 200 170" aria-hidden="true"></svg><div class="n">02</div><h3>Water currents bend it.</h3><p>This polarizes the material, separating charge. The stronger the bend, the more charge.</p></article>
@@ -132,12 +133,12 @@
   </section>
 
   <section class="statement">
-    <p class="fade">No blades. No gears. No seals.<br><span>Just an engineered structure harvesting electricity from motion.</span></p>
+    <p class="fade">No blades. No gears. No bearings.<br><span>Just an architected structure harvesting electricity from motion.</span></p>
   </section>
 
   <section class="cards" id="next">
     <a href="demo.html"><div class="k">01 · INTERACTIVE</div><h3>Demo</h3><span>Bend the structure, watch the electrical response.</span></a>
-    <a href="#"><div class="k">02 · ANALYSIS</div><h3>Feasibility</h3><span>Current limitations and expected power output.</span></a>
+    <a href="#"><div class="k">02 · ANALYSIS</div><h3>Feasibility</h3><span>Present limitations and expected power output.</span></a>
     <a href="#"><div class="k">03 · CONCEPT</div><h3>Arrays</h3><span>Scaling from a single unit to a seabed field.</span></a>
   </section>
 </main>
