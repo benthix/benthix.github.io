@@ -103,6 +103,7 @@
   }
   @media (prefers-reduced-motion:reduce){.fade{opacity:1;transform:none}}
 </style>
+<script>/* show clean URLs: /demo instead of /demo.html */(()=>{const p=location.pathname,c=p.replace(/index\.html$/,"").replace(/\.html$/,"");if(c!==p)history.replaceState(null,"",c+location.search+location.hash)})();</script>
 </head>
 <body>
 <canvas id="sea" aria-hidden="true"></canvas>
@@ -137,7 +138,7 @@
   </section>
 
   <section class="cards" id="next">
-    <a href="demo.html"><div class="k">01 · INTERACTIVE</div><h3>Demo</h3><span>Bend the structure, watch the electrical response.</span></a>
+    <a href="demo"><div class="k">01 · INTERACTIVE</div><h3>Demo</h3><span>Bend the structure, watch the electrical response.</span></a>
     <a href="#"><div class="k">02 · ANALYSIS</div><h3>Feasibility</h3><span>Present limitations and expected power output.</span></a>
     <a href="#"><div class="k">03 · CONCEPT</div><h3>Arrays</h3><span>Scaling from a single unit to a seabed field.</span></a>
   </section>

@@ -66,12 +66,27 @@
   .specs{margin-top:88px}
   .specs h2,.how h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.4vw,52px);line-height:1;letter-spacing:-.01em;margin-bottom:28px}
   .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
-  .grid div{padding:20px 24px 22px 0;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
-  .grid div+div{padding-left:24px}
-  .grid div:nth-child(4n+1){padding-left:0}
-  .grid div:not(:nth-child(4n+1)){box-shadow:inset 1px 0 0 var(--line)}
-  .grid b{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.12em;color:var(--mute)}
-  .grid span{font-size:17.5px;color:var(--ink)}
+  .grid > div{padding:20px 24px 22px 0;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
+  .grid > div+div{padding-left:24px}
+  .grid > div:nth-child(4n+1){padding-left:0}
+  .grid > div:not(:nth-child(4n+1)){box-shadow:inset 1px 0 0 var(--line)}
+  .grid > div > b{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.12em;color:var(--mute)}
+  .lig{position:relative}
+  .ligbtn{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;background:none;border:0;padding:0;color:var(--ink);font:inherit;font-size:17.5px;cursor:pointer;text-align:left}
+  .ligbtn svg{color:var(--acc);opacity:.75;transition:opacity .2s}
+  .ligbtn:hover svg,.ligbtn[aria-expanded="true"] svg{opacity:1}
+  .ligbtn span{border-bottom:1px dashed rgba(255,210,122,.45)}
+  .ligpop{position:absolute;left:0;top:calc(100% + 6px);z-index:5;width:min(340px,80vw);padding:16px 18px 14px;background:#081d29;border:1px solid var(--line);border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+  .ligpop.open{opacity:1;transform:none;pointer-events:auto}
+  .ligpop input{width:100%;margin:0;accent-color:var(--acc);cursor:pointer}
+  .ligpop .ends{display:flex;justify-content:space-between;margin-top:6px}
+  .grid .ligpop .ends span{font-family:var(--mono);font-size:11px;color:var(--mute)}
+  .ligrel{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .grid .ligrel span{font-size:14px;color:var(--soft)}
+  .grid .ligrel b{font-family:var(--serif);font-size:24px;letter-spacing:0;color:var(--acc)}
+  .ligreset{margin-top:10px;background:none;border:0;padding:0;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--mute);cursor:pointer}
+  .ligreset:hover{color:var(--ink)}
+  .grid > div > span{font-size:17.5px;color:var(--ink)}
   .src{margin-top:18px;font-size:14.5px;color:var(--mute)}
   .src i{color:var(--soft)}
 
@@ -94,8 +109,8 @@
   @media (max-width:980px){
     .lab{grid-template-columns:1fr}.stage-wrap{border-right:0;border-bottom:1px solid var(--line)}
     .grid{grid-template-columns:1fr 1fr}
-    .grid div:nth-child(4n+1){padding-left:24px}.grid div:nth-child(odd){padding-left:0;box-shadow:none}
-    .grid div:nth-child(even){box-shadow:inset 1px 0 0 var(--line)}
+    .grid > div:nth-child(4n+1){padding-left:24px}.grid > div:nth-child(odd){padding-left:0;box-shadow:none}
+    .grid > div:nth-child(even){box-shadow:inset 1px 0 0 var(--line)}
     .steps{grid-template-columns:1fr}.steps div+div{padding-left:0;box-shadow:none;border-top:1px solid var(--line)}
   }
   @media (max-width:560px){
@@ -103,9 +118,10 @@
     footer{flex-wrap:wrap;gap:8px 20px}
   }
 </style>
+<script>/* show clean URLs: /demo instead of /demo.html */(()=>{const p=location.pathname,c=p.replace(/index\.html$/,"").replace(/\.html$/,"");if(c!==p)history.replaceState(null,"",c+location.search+location.hash)})();</script>
 </head>
 <body>
-<nav><a class="brand" href="index.html" aria-label="Benthix home"><img src="assets/logo-mark-dark.svg" alt="" width="50" height="50"><span>BenthiX</span></a><div><a href="index.html#next">Explore</a><a href="#">Team</a><a href="#">News</a><span class="cwrap"><button class="cbtn" aria-expanded="false" aria-controls="cpop">Contact</button><span class="cpop" id="cpop"><a href="mailto:arijit.sau@utexas.edu" title="arijit.sau@utexas.edu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>Email</a></span></span></div></nav>
+<nav><a class="brand" href="./" aria-label="Benthix home"><img src="assets/logo-mark-dark.svg" alt="" width="50" height="50"><span>BenthiX</span></a><div><a href="./#next">Explore</a><a href="#">Team</a><a href="#">News</a><span class="cwrap"><button class="cbtn" aria-expanded="false" aria-controls="cpop">Contact</button><span class="cpop" id="cpop"><a href="mailto:arijit.sau@utexas.edu" title="arijit.sau@utexas.edu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>Email</a></span></span></div></nav>
 
 <main>
   <header class="top">
@@ -137,7 +153,13 @@
       <div><b>FLEXO COEFFICIENT μ</b><span>4.5 nC/m</span></div>
       <div><b>PERMITTIVITY εr</b><span>4.29</span></div>
       <div><b>COMPRESSIVE MODULUS</b><span>43 kPa (foam)</span></div>
-      <div><b>FOAM LIGAMENT · l × δ</b><span>2.25 × 0.5 µm</span></div>
+      <div class="lig"><b>FOAM LIGAMENT · l × δ</b><button type="button" class="ligbtn" id="ligBtn" aria-expanded="false" aria-controls="ligPop"><span id="ligSpec">2.25 × 0.5 µm</span><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
+        <div class="ligpop" id="ligPop">
+          <input type="range" id="dIn" min="0" max="1000" step="1" value="0" aria-label="Ligament thickness δ">
+          <div class="ends"><span>0.5 µm</span><span>500 µm</span></div>
+          <div class="ligrel"><span>Power vs. paper</span><b id="dRel">×1</b></div>
+          <button type="button" class="ligreset" id="ligReset">Reset to paper</button>
+        </div></div>
       <div><b>HEIGHT</b><span>1 m</span></div>
       <div><b>CROSS-SECTION</b><span>10 × 5 cm</span></div>
       <div><b>WAVE FREQUENCY</b><span>0.2 Hz</span></div>
@@ -156,7 +178,7 @@
   </section>
 </main>
 
-<footer><span class="contact">Get in touch<a href="mailto:arijit.sau@utexas.edu">arijit.sau@utexas.edu</a></span><span>© 2026 Benthix<span class="sep">·</span><a href="index.html">Home</a></span></footer>
+<footer><span class="contact">Get in touch<a href="mailto:arijit.sau@utexas.edu">arijit.sau@utexas.edu</a></span><span>© 2026 Benthix<span class="sep">·</span><a href="./">Home</a></span></footer>
 
 <script>
 (() => {
@@ -164,13 +186,18 @@
   const $ = s => document.querySelector(s);
 
   // ---------- Model: Yan et al. (2023) PDMS / n-CCTO foam, ideal case ----------
-  const MU = 4.5e-9, LIG = 2.25e-6, DEL = 0.5e-6;      // flexo coeff (C/m), ligament length & thickness (m)
+  const MU = 4.5e-9, DEL0 = 0.5e-6, ASPECT = 4.5;      // flexo coeff (C/m), paper ligament thickness (m), l/δ
+  let DEL = DEL0, LIG = ASPECT * DEL0;                 // ligament thickness & length (m), set by the slider
   const L = 1.0, W = 0.10, T = 0.05;                    // structure height, width, thickness (m)
   const DMAX = 0.3 * L;                                 // max tip deflection (m)
   const FW = 0.2, AMP = 0.18;                           // wave frequency (Hz), target sway amplitude (m)
   // charge per metre of tip deflection: sum over ligaments of mu*l*|eps|, eps = kappa*y, integral of kappa = 3d/(2L)
-  const K = MU * LIG * W * T * T * 3 / (2 * L * DEL * (LIG + DEL) ** 2);   // C/m
-  const RLOAD = 10 / (K * 2 * Math.PI * FW * AMP);                         // load giving 10 V peak in waves
+  let K, RLOAD;
+  function model() {
+    K = MU * LIG * W * T * T * 3 / (2 * L * DEL * (LIG + DEL) ** 2);   // C/m
+    RLOAD = 10 / (K * 2 * Math.PI * FW * AMP);                         // load giving 10 V peak in waves
+  }
+  model();
   const WN = 2 * Math.PI * 0.45, ZETA = 0.15;          // visual spring-back in water
   const DRIVE = AMP * Math.sqrt((1 - (FW / 0.45) ** 2) ** 2 + (2 * ZETA * FW / 0.45) ** 2);
 
@@ -178,10 +205,10 @@
   const hist = [], WIN = 15;
 
   // ---------- Format ----------
-  const PREF = [[1e-9, "n"], [1e-6, "µ"], [1e-3, "m"], [1, ""], [1e3, "k"]];
+  const PREF = [[1e-12, "p"], [1e-9, "n"], [1e-6, "µ"], [1e-3, "m"], [1, ""], [1e3, "k"]];
   function si(x, u) {
     const a = Math.abs(x);
-    if (a < 1e-10) return "0 " + u;
+    if (a < 1e-13) return "0 " + u;
     let p = PREF[0]; for (const q of PREF) if (a >= q[0] * .9995) p = q;
     const n = a / p[0];
     return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + " " + p[1] + u;
@@ -356,6 +383,31 @@
   const waveBtn = $("#waveBtn");
   waveBtn.addEventListener("click", () => { S.waves = !S.waves; waveBtn.setAttribute("aria-pressed", S.waves); waveBtn.textContent = S.waves ? "WAVES ON" : "WAVES OFF"; });
   $("#resetBtn").addEventListener("click", () => { S.d = 0; S.v = 0; S.E = 0; S.Is = 0; hist.length = 0; S.rI = 0; S.rP = 0; });
+
+
+  // ---------- Ligament size: editable in "The unit" table ----------
+  const DMIN = 0.5, DSPAN = 1000;                                   // µm, 0.5 → 500 µm on a log scale
+  const dIn = $("#dIn"), ligBtn = $("#ligBtn"), ligPop = $("#ligPop");
+  const fmtUm = um => um < 10 ? um.toFixed(2).replace(/\.?0+$/, "") : Math.round(um).toString();
+  function ratio(r) {
+    if (r >= .995) return "×1";
+    const inv = 1 / r, p = 10 ** Math.max(0, Math.floor(Math.log10(inv)) - 1);
+    return "1 / " + (Math.round(inv / p) * p).toLocaleString("en-US");
+  }
+  function setLig(exact) {
+    const um = typeof exact === "number" ? exact : DMIN * DSPAN ** (dIn.value / 1000);
+    DEL = um * 1e-6; LIG = ASPECT * DEL; model();
+    $("#ligSpec").textContent = fmtUm(um * ASPECT) + " × " + fmtUm(um) + " µm";
+    $("#dRel").textContent = ratio((DMIN / um) ** 2);
+    hist.length = 0; S.rI = 0; S.rP = 0; S.E = 0; S.Is = 0;
+  }
+  const setPop = o => { ligPop.classList.toggle("open", o); ligBtn.setAttribute("aria-expanded", o); };
+  ligBtn.addEventListener("click", e => { e.stopPropagation(); setPop(!ligPop.classList.contains("open")); });
+  document.addEventListener("click", e => { if (!ligPop.contains(e.target)) setPop(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setPop(false); });
+  dIn.addEventListener("input", () => setLig());
+  $("#ligReset").addEventListener("click", () => { dIn.value = 0; setLig(DMIN); });
+  setLig(DMIN);
 
   // contact popover
   const cb = $(".cbtn"), cp = $("#cpop"), setC = o => { cp.classList.toggle("open", o); cb.setAttribute("aria-expanded", o); };
